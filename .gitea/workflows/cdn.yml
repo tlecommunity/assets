@@ -1,0 +1,37 @@
+# Uploads all of the files here in the repo to our CDN
+
+name: Rclone R2 Sync
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    container:
+      options: --cap-add=NET_ADMIN --device=/dev/net/tun
+
+    steps:
+      - name: Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          ping: rose-library,gitea
+          version: latest
+          use-cache: 'false'
+
+      - name: Setup Rclone
+        uses: nataliethistime/setup-rclone@main
+        with:
+          rclone_config: ${{ secrets.RCLONE_CONFIG }}
+          version: v1.74.4
+          use_cache: 'false'
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: CDN Upload
+        run: |
+          rclone copy . tlecommunity: --exclude .gitea/,.git/
