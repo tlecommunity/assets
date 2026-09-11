@@ -34,4 +34,4 @@ jobs:
 
       - name: CDN Upload
         run: |
-          rclone copy . tlecommunity: --exclude .gitea/,.git/
+          rclone sync . tlecommunity: --exclude ".gitea/**" --exclude ".git/**" --exclude ".DS_Store"
